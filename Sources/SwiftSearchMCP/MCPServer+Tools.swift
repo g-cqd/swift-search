@@ -218,8 +218,8 @@ struct SearchTools: Sendable {
             let matches = try workspace.find(SymbolQuery(pattern: pattern))
             guard matches.count == 1, let match = matches.first else {
                 let candidates = matches.prefix(20).map { "\($0.qualifiedSelector) at \(present($0.file)):\($0.line)" }
-                throw ArgumentError(
-                    message: matches.isEmpty
+                throw MCPToolArguments.ValidationError(
+                    matches.isEmpty
                         ? "no declaration matches '\(symbol)'"
                         : "'\(symbol)' names \(matches.count) declarations; give a qualified name, a selector, or "
                             + "file/line/column: " + candidates.joined(separator: "; "))
