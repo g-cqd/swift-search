@@ -25,7 +25,7 @@ struct Find: AsyncParsableCommand {
     func run() async throws {
         try await runReportingErrors {
             let query = try filters.query(self.query)
-            let workspace = try await SearchWorkspace.open(.init(input: input, cache: cache, index: index))
+            let workspace = try await SearchWorkspace.openEnforcingIdentity(input: input, cache: cache, index: index)
             Output.notes(workspace.notes, quiet: output.quiet)
             let matches = try workspace.find(query)
             let writer = Output(output)

@@ -1,6 +1,7 @@
 internal import AnalyzerCLI
 public import ArgumentParser
 internal import Foundation
+internal import ReportSupport
 public import SwiftSearch
 
 @main
@@ -126,6 +127,28 @@ enum Diagnostics {
 }
 
 extension SearchWorkspace {
+    /// Opens a workspace and enforces `--identity index`: when the caller required the index store and none was
+    /// opened, writes the shared diagnostic and exits 78 instead of silently falling back to syntax-only resolution.
+    static func openEnforcingIdentity(input: SearchInputOptions, cache: CacheOptions, index: IndexOptions) async throws
+        -> SearchWorkspace
+    {
+        let workspace = try await SearchWorkspace.open(.init(input: input, cache: cache, index: index))
+        if index.required {
+            let hasIndex: Bool
+            #if canImport(IndexStoreDB)
+                hasIndex = workspace.index != nil
+            #else
+                hasIndex = false
+            #endif
+            if !hasIndex {
+                let reason = workspace.notes.first(where: { $0.code.contains("index") })?.message
+                Diagnostics.error(IndexOptions.missingIndex(ToolInfo.name, reason: reason))
+                throw ExitCode(ExitStatus.badConfiguration.rawValue)
+            }
+        }
+        return workspace
+    }
+
     /// The status of a search over this workspace that printed `matchCount` matches.
     func status(matchCount: Int) -> ExitStatus {
         let skipped = corpus.skippedFiles.count

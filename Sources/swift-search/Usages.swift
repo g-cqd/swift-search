@@ -35,7 +35,7 @@ struct Usages: AsyncParsableCommand {
             let query = SymbolQuery(
                 pattern: unlimited.pattern, kinds: unlimited.kinds, accessLevels: unlimited.accessLevels,
                 containingType: unlimited.containingType)
-            let workspace = try await SearchWorkspace.open(.init(input: input, cache: cache, index: index))
+            let workspace = try await SearchWorkspace.openEnforcingIdentity(input: input, cache: cache, index: index)
             Output.notes(workspace.notes, quiet: output.quiet)
             let report = try workspace.usages(of: query)
             let usages = filters.limit.map { Array(report.usages.prefix($0)) } ?? report.usages

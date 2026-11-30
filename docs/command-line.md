@@ -9,7 +9,7 @@ swift-search lsp references Sources/App/Client.swift:12:17    # or file:line:col
 swift-search lsp symbols greet --workspace path/to/package
 ```
 
-`find` and `usages` take `--exclude-path`, `--cache-path`, `--no-cache`, `--index-store`, `--index-store-path` and `--relative-to`.
+`find` and `usages` take `--exclude-path`, `--cache-path`, `--no-cache`, `--index-store`, `--index-store-path`, `--identity` (`syntactic` or `index`, exit 78 without an index store) and `--relative-to`.
 `--format` is `text` (default), `xcode` (build-log notes) or `json` (the report format of the other analyzers: `schemaVersion`,
 `tool`, `version`, `runNotes`, `skippedFiles`).
 
