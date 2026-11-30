@@ -146,13 +146,16 @@ private struct UnusedProvider: LanguageServerProvider {
     }
 }
 
-/// Collects what the transport writes.
-private final class Collected: MessageSink {
-    let lines = Mutex<[String]>([])
+/// Collects what the transport writes. Uses an actor rather than `Mutex` so Linux ThreadSanitizer models
+/// synchronization cleanly across concurrent Swift concurrency workers.
+private actor Collected: MessageSink {
+    private var stored: [String] = []
 
     func write(_ bytes: [UInt8]) async throws {
-        lines.withLock { $0.append(String(decoding: bytes, as: UTF8.self)) }
+        stored.append(String(decoding: bytes, as: UTF8.self))
     }
+
+    func snapshot() -> [String] { stored }
 }
 
 @Suite struct MCPStdioTests {
@@ -167,7 +170,7 @@ private final class Collected: MessageSink {
                 + "\n").utf8)
         let output = Collected()
         await MCPStdio.serve(server(project), input: input.chunked(by: 17), output: output, pool: nil)
-        let lines = output.lines.withLock { $0 }
+        let lines = await output.snapshot()
         #expect(lines.count == 4)
         #expect(lines.allSatisfy { $0.hasSuffix("\n") })
         for id in 1...3 { #expect(lines.contains { $0.contains(#""id":\#(id)"#) }) }
@@ -204,7 +207,7 @@ private final class Collected: MessageSink {
         let output = Collected()
         await MCPStdio.serve(server(project), descriptor: readEnd, output: output, pool: nil)
         close(readEnd)
-        #expect(output.lines.withLock { $0.count } == count)
+        #expect(await output.snapshot().count == count)
     }
 }
 

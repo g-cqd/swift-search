@@ -25,7 +25,7 @@ struct SearchTools: Sendable {
 
     /// The tool `name`'s result as text; a bad argument or a failing query is the tool's error, an unknown tool a protocol
     /// error.
-    func call(_ name: String, _ arguments: ToolArguments) async throws -> MCPToolResult {
+    func call(_ name: String, _ arguments: MCPToolArguments) async throws -> MCPToolResult {
         let text: [UInt8]
         do {
             switch name {
@@ -35,7 +35,7 @@ struct SearchTools: Sendable {
             case let tool where ToolCatalog.positionTools.contains(tool): text = try await position(tool, arguments)
             default: throw JSONRPCError(code: JSONRPCError.invalidParams, message: "unknown tool: \(name)")
             }
-        } catch let error as ArgumentError {
+        } catch let error as MCPToolArguments.ValidationError {
             return .error(error.message)
         }
         return .text(String(decoding: text, as: UTF8.self))
@@ -89,7 +89,7 @@ struct SearchTools: Sendable {
 
     // MARK: search_symbols, find_usages
 
-    func search(_ arguments: ToolArguments) async throws -> [UInt8] {
+    func search(_ arguments: MCPToolArguments) async throws -> [UInt8] {
         let (workspace, query, limit) = try await prepare(arguments)
         let all = try workspace.find(query)
         let contextLines = try arguments.integer("context_lines", in: 0...SymbolContextOptions.maximumContextLines) ?? 0
@@ -110,7 +110,7 @@ struct SearchTools: Sendable {
             SearchOutput(matches: records, truncated: all.count > limit, notes: workspace.notes.map(\.message)))
     }
 
-    func usages(_ arguments: ToolArguments) async throws -> [UInt8] {
+    func usages(_ arguments: MCPToolArguments) async throws -> [UInt8] {
         let (workspace, query, limit) = try await prepare(arguments)
         let report = try workspace.usages(of: query)
         return try Self.json(
@@ -121,13 +121,13 @@ struct SearchTools: Sendable {
     }
 
     /// The workspace and query a search tool's arguments describe, and its limit.
-    private func prepare(_ arguments: ToolArguments) async throws -> (SearchWorkspace, SymbolQuery, Int) {
+    private func prepare(_ arguments: MCPToolArguments) async throws -> (SearchWorkspace, SymbolQuery, Int) {
         let text = try arguments.requiredString("query")
         let pattern: SymbolQuery.Pattern
         do {
             pattern = try QueryParser.parse(text)
         } catch {
-            throw ArgumentError(message: error.description)
+            throw MCPToolArguments.ValidationError(error.description)
         }
         let limit = try arguments.integer("limit", in: 1...Self.maximumLimit) ?? 100
         let query = SymbolQuery(
@@ -147,7 +147,7 @@ struct SearchTools: Sendable {
 
     // MARK: lsp_ tools
 
-    func workspaceSymbols(_ arguments: ToolArguments) async throws -> [UInt8] {
+    func workspaceSymbols(_ arguments: MCPToolArguments) async throws -> [UInt8] {
         let query = try arguments.requiredString("query")
         let session = try await languageServer(for: try arguments.string("workspace").map(resolve) ?? root)
         let symbols = try await session.workspaceSymbols(query)
@@ -159,7 +159,7 @@ struct SearchTools: Sendable {
             })
     }
 
-    func position(_ tool: String, _ arguments: ToolArguments) async throws -> [UInt8] {
+    func position(_ tool: String, _ arguments: MCPToolArguments) async throws -> [UInt8] {
         let (position, symbol) = try await target(arguments)
         let workspace =
             try arguments.string("workspace").map(resolve)
@@ -206,13 +206,13 @@ struct SearchTools: Sendable {
 
     /// The position a position tool's arguments name: `file`, `line`, `column`, or a `symbol` query that names exactly
     /// one declaration.
-    private func target(_ arguments: ToolArguments) async throws -> (SourcePosition, String) {
+    private func target(_ arguments: MCPToolArguments) async throws -> (SourcePosition, String) {
         if let symbol = try arguments.string("symbol") {
             let pattern: SymbolQuery.Pattern
             do {
                 pattern = try QueryParser.parse(symbol)
             } catch {
-                throw ArgumentError(message: error.description)
+                throw MCPToolArguments.ValidationError(error.description)
             }
             let workspace = try await SearchWorkspace.open(.init(paths: [root], cacheRoot: cacheRoot))
             let matches = try workspace.find(SymbolQuery(pattern: pattern))
@@ -229,13 +229,15 @@ struct SearchTools: Sendable {
         let file = resolve(try arguments.requiredString("file"))
         guard let line = try arguments.integer("line", in: 1...10_000_000),
             let column = try arguments.integer("column", in: 1...1_000_000)
-        else { throw ArgumentError(message: "give 'file', 'line' and 'column', or 'symbol'") }
+        else { throw MCPToolArguments.ValidationError("give 'file', 'line' and 'column', or 'symbol'") }
         let position = SourcePosition(file: file, line: line, column: column)
         return (position, "\(present(file)):\(line):\(column)")
     }
 
     private func languageServer(for workspace: String) async throws -> LanguageServerSession {
-        guard let languageServers else { throw ArgumentError(message: "this server runs without sourcekit-lsp") }
+        guard let languageServers else {
+            throw MCPToolArguments.ValidationError("this server runs without sourcekit-lsp")
+        }
         return try await languageServers.session(for: workspace)
     }
 

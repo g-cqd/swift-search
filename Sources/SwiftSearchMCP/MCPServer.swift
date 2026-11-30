@@ -47,7 +47,7 @@ public final class MCPServer: Sendable {
                     + "Paths are relative to \(root) unless absolute."
             ),
             tools: listed,
-            callTool: { name, arguments in try await searchTools.call(name, ToolArguments(json: arguments.json)) }
+            callTool: { name, arguments in try await searchTools.call(name, arguments) }
         )
     }
 
