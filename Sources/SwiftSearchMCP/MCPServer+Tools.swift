@@ -111,24 +111,14 @@ struct SearchTools: Sendable {
         let limit: Int
         if fuzzy {
             let text = try arguments.requiredString("query")
-            limit = try arguments.integer("limit", in: 1...Self.maximumLimit) ?? 100
-            let kinds = try arguments.values("kind", of: DeclarationKind.self)
-            let accessLevels = try arguments.values("access", of: AccessLevel.self)
-            let containingType = try arguments.string("in_type")
-            let paths = try arguments.strings("paths").map(resolve)
-            let indexPath = try arguments.string("index_store_path").map(resolve)
-            let wantsIndex = try arguments.bool("index_store") ?? false
-            let index: SearchWorkspace.IndexStoreRequest =
-                indexPath.map { .path($0) } ?? (wantsIndex ? .discover : .none)
-            workspace = try await SearchWorkspace.open(
-                .init(
-                    paths: paths.isEmpty ? [root] : paths, exclude: try arguments.strings("exclude"),
-                    cacheRoot: cacheRoot, indexStore: index))
+            let opened = try await openWorkspaceAndFilters(arguments)
+            workspace = opened.workspace
+            limit = opened.limit
             all = workspace.findFuzzy(
                 text,
-                kinds: kinds,
-                accessLevels: accessLevels,
-                containingType: containingType,
+                kinds: opened.kinds,
+                accessLevels: opened.accessLevels,
+                containingType: opened.containingType,
                 limit: limit + 1
             ).map(\.match)
         } else {
@@ -181,6 +171,32 @@ struct SearchTools: Sendable {
                 truncated: report.usages.count > limit, notes: workspace.notes.map(\.message)))
     }
 
+    private struct OpenedToolContext {
+        let workspace: SearchWorkspace
+        let kinds: Set<DeclarationKind>?
+        let accessLevels: Set<AccessLevel>?
+        let containingType: String?
+        let limit: Int
+    }
+
+    private func openWorkspaceAndFilters(_ arguments: MCPToolArguments) async throws -> OpenedToolContext {
+        let limit = try arguments.integer("limit", in: 1...Self.maximumLimit) ?? 100
+        let kinds = try arguments.values("kind", of: DeclarationKind.self)
+        let accessLevels = try arguments.values("access", of: AccessLevel.self)
+        let containingType = try arguments.string("in_type")
+        let paths = try arguments.strings("paths").map(resolve)
+        let indexPath = try arguments.string("index_store_path").map(resolve)
+        let wantsIndex = try arguments.bool("index_store") ?? false
+        let index: SearchWorkspace.IndexStoreRequest = indexPath.map { .path($0) } ?? (wantsIndex ? .discover : .none)
+        let workspace = try await SearchWorkspace.open(
+            .init(
+                paths: paths.isEmpty ? [root] : paths, exclude: try arguments.strings("exclude"), cacheRoot: cacheRoot,
+                indexStore: index))
+        return OpenedToolContext(
+            workspace: workspace, kinds: kinds, accessLevels: accessLevels, containingType: containingType, limit: limit
+        )
+    }
+
     /// The workspace and query a search tool's arguments describe, and its limit.
     private func prepare(_ arguments: MCPToolArguments) async throws -> (SearchWorkspace, SymbolQuery, Int) {
         let text = try arguments.requiredString("query")
@@ -190,20 +206,11 @@ struct SearchTools: Sendable {
         } catch {
             throw MCPToolArguments.ValidationError(error.description)
         }
-        let limit = try arguments.integer("limit", in: 1...Self.maximumLimit) ?? 100
+        let opened = try await openWorkspaceAndFilters(arguments)
         let query = SymbolQuery(
-            pattern: pattern, kinds: try arguments.values("kind", of: DeclarationKind.self),
-            accessLevels: try arguments.values("access", of: AccessLevel.self),
-            containingType: try arguments.string("in_type"))
-        let paths = try arguments.strings("paths").map(resolve)
-        let indexPath = try arguments.string("index_store_path").map(resolve)
-        let wantsIndex = try arguments.bool("index_store") ?? false
-        let index: SearchWorkspace.IndexStoreRequest = indexPath.map { .path($0) } ?? (wantsIndex ? .discover : .none)
-        let workspace = try await SearchWorkspace.open(
-            .init(
-                paths: paths.isEmpty ? [root] : paths, exclude: try arguments.strings("exclude"), cacheRoot: cacheRoot,
-                indexStore: index))
-        return (workspace, query, limit)
+            pattern: pattern, kinds: opened.kinds, accessLevels: opened.accessLevels,
+            containingType: opened.containingType)
+        return (opened.workspace, query, opened.limit)
     }
 
     // MARK: lsp_ tools
