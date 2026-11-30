@@ -6,6 +6,8 @@ internal import ReportSupport
 internal import SwiftSearch
 internal import SwiftSearchLSP
 
+internal import enum SymbolFacts.AccessLevel
+
 /// What the tools do, given the root they resolve paths against, the facts cache and the sourcekit-lsp sessions.
 struct SearchTools: Sendable {
     /// The most results a tool returns.
@@ -31,6 +33,7 @@ struct SearchTools: Sendable {
             switch name {
             case ToolCatalog.search: text = try await search(arguments)
             case ToolCatalog.usages: text = try await usages(arguments)
+            case ToolCatalog.impact: text = try await impact(arguments)
             case ToolCatalog.workspaceSymbols: text = try await workspaceSymbols(arguments)
             case let tool where ToolCatalog.positionTools.contains(tool): text = try await position(tool, arguments)
             default: throw JSONRPCError(code: JSONRPCError.invalidParams, message: "unknown tool: \(name)")
@@ -87,11 +90,53 @@ struct SearchTools: Sendable {
         let location: String
     }
 
-    // MARK: search_symbols, find_usages
+    private struct ImpactedRecord: Encodable {
+        let distance: Int
+        let match: MatchRecord
+    }
+
+    private struct ImpactOutput: Encodable {
+        let targets: [MatchRecord]
+        let impacted: [ImpactedRecord]
+        let truncated: Bool
+        let notes: [String]
+    }
+
+    // MARK: search_symbols, find_usages, find_impact
 
     func search(_ arguments: MCPToolArguments) async throws -> [UInt8] {
-        let (workspace, query, limit) = try await prepare(arguments)
-        let all = try workspace.find(query)
+        let fuzzy = try arguments.bool("fuzzy") ?? false
+        let workspace: SearchWorkspace
+        let all: [SymbolMatch]
+        let limit: Int
+        if fuzzy {
+            let text = try arguments.requiredString("query")
+            limit = try arguments.integer("limit", in: 1...Self.maximumLimit) ?? 100
+            let kinds = try arguments.values("kind", of: DeclarationKind.self)
+            let accessLevels = try arguments.values("access", of: AccessLevel.self)
+            let containingType = try arguments.string("in_type")
+            let paths = try arguments.strings("paths").map(resolve)
+            let indexPath = try arguments.string("index_store_path").map(resolve)
+            let wantsIndex = try arguments.bool("index_store") ?? false
+            let index: SearchWorkspace.IndexStoreRequest =
+                indexPath.map { .path($0) } ?? (wantsIndex ? .discover : .none)
+            workspace = try await SearchWorkspace.open(
+                .init(
+                    paths: paths.isEmpty ? [root] : paths, exclude: try arguments.strings("exclude"),
+                    cacheRoot: cacheRoot, indexStore: index))
+            all = workspace.findFuzzy(
+                text,
+                kinds: kinds,
+                accessLevels: accessLevels,
+                containingType: containingType,
+                limit: limit + 1
+            ).map(\.match)
+        } else {
+            let prepared = try await prepare(arguments)
+            workspace = prepared.0
+            limit = prepared.2
+            all = try workspace.find(prepared.1)
+        }
         let contextLines = try arguments.integer("context_lines", in: 0...SymbolContextOptions.maximumContextLines) ?? 0
         let options = SymbolContextOptions(
             linesBefore: contextLines, linesAfter: contextLines, signature: try arguments.bool("signature") ?? false,
@@ -108,6 +153,22 @@ struct SearchTools: Sendable {
         }
         return try Self.json(
             SearchOutput(matches: records, truncated: all.count > limit, notes: workspace.notes.map(\.message)))
+    }
+
+    func impact(_ arguments: MCPToolArguments) async throws -> [UInt8] {
+        let (workspace, query, limit) = try await prepare(arguments)
+        let maxDepth = try arguments.integer("max_depth", in: 1...10_000)
+        let report = try workspace.impact(of: query, maxDepth: maxDepth)
+        return try Self.json(
+            ImpactOutput(
+                targets: report.targets.map { MatchRecord($0, path: present) },
+                impacted: report.impacted.prefix(limit).map {
+                    ImpactedRecord(distance: $0.distance, match: MatchRecord($0.match, path: present))
+                },
+                truncated: report.impacted.count > limit,
+                notes: workspace.notes.map(\.message)
+            )
+        )
     }
 
     func usages(_ arguments: MCPToolArguments) async throws -> [UInt8] {

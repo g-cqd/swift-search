@@ -1,5 +1,7 @@
 import Testing
 
+import enum SymbolFacts.AccessLevel
+
 @testable import SwiftSearch
 
 @Suite struct SymbolExtractorTests {

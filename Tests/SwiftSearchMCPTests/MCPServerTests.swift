@@ -73,8 +73,8 @@ private struct UnusedProvider: LanguageServerProvider {
         let without = try await call(server(project), request)["result"]["tools"].arrayValue.map(\.name.stringValue)
         let with = try await call(server(project, languageServers: UnusedProvider()), request)["result"]["tools"]
             .arrayValue.map(\.name.stringValue)
-        #expect(without == ["search_symbols", "find_usages"])
-        #expect(with.count == 9)
+        #expect(without == ["search_symbols", "find_usages", "find_impact"])
+        #expect(with.count == 10)
         #expect(with.contains("lsp_callers"))
     }
 

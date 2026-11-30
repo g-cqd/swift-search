@@ -4,6 +4,9 @@ All notable changes to `swift-search` are documented here.
 
 ## Unreleased
 
+- Add `swift-search find --fuzzy` (and MCP `search_symbols` `fuzzy: true`) backed by `AemiSearch` BM25 + trigram ranking (camelCase splits & typo tolerance).
+- Add `swift-search impact` (and MCP `find_impact`) for transitive caller/impact queries backed by `analyzerkit`'s `ControlFlow.ReachabilityIndex` (SCC + GRAIL).
+- Re-export `AccessLevel` directly from `analyzerkit/SymbolFacts`.
 - Use `AemiMCP.MCPToolArguments` directly in `SwiftSearchMCP`, removing the duplicate local `ToolArguments` helper.
 - Enforce `--identity index` on `find` and `usages` (exit code 78 when no index store is available) and add `Scripts/determinism.sh`.
 - Repin `analyzerkit` (`72ed6f1`), `aemi` (`b5d3d8a` — SIMD `LineIndex` via `AemiKernels`), `AemiJSON`, `AemiRegex`, and `AemiMCP`.

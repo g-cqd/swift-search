@@ -3,6 +3,8 @@ internal import Foundation
 internal import ReportSupport
 internal import SwiftSearch
 
+internal import enum SymbolFacts.AccessLevel
+
 /// The standard output could not be written.
 struct OutputError: Error, CustomStringConvertible {
     let description: String

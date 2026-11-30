@@ -4,6 +4,7 @@
     internal import ProjectModel
     public import ReportSupport
     internal import SourceCorpus
+    internal import enum SymbolFacts.AccessLevel
 
     #if canImport(FoundationEssentials)
         internal import FoundationEssentials

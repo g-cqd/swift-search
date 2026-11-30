@@ -2,6 +2,8 @@ internal import ProjectModel
 internal import SwiftParser
 internal import SwiftSyntax
 
+internal import enum SymbolFacts.AccessLevel
+
 /// Reads the declarations and references of one source file.
 ///
 /// Declarations at file and type scope are recorded; those inside a function, accessor or closure body (locals) are

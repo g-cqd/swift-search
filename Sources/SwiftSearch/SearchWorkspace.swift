@@ -145,6 +145,48 @@ public struct SearchWorkspace: Sendable {
         return query.limit.map { Array(kept.prefix(max($0, 0))) } ?? kept
     }
 
+    /// The declarations `query` names, ranked by `AemiSearch` BM25 + trigram fuzzy matching (supports camelCase
+    /// splits and 1–2 edit typo forgiveness).
+    public func findFuzzy(
+        _ text: String,
+        kinds: Set<DeclarationKind>? = nil,
+        accessLevels: Set<AccessLevel>? = nil,
+        containingType: String? = nil,
+        limit: Int? = nil,
+        expands: Bool = true
+    ) -> [FuzzySymbolSearch.RankedMatch] {
+        var ranked = FuzzySymbolSearch.search(
+            text,
+            in: corpus.table,
+            kinds: kinds,
+            accessLevels: accessLevels,
+            containingType: containingType,
+            limit: limit,
+            expands: expands
+        )
+        #if canImport(IndexStoreDB)
+            if let index {
+                let enriched = index.enrich(ranked.map(\.match))
+                ranked = zip(enriched, ranked).map { FuzzySymbolSearch.RankedMatch(match: $0, score: $1.score) }
+            }
+        #endif
+        return ranked
+    }
+
+    /// Transitive caller / impact analysis for the declarations `query` names, backed by `ControlFlow.ReachabilityIndex`.
+    public struct ImpactReport: Sendable {
+        public let targets: [SymbolMatch]
+        public let impacted: [ImpactGraph.ImpactedSymbol]
+    }
+
+    /// Computes all declarations directly or transitively referencing the declarations `query` names.
+    public func impact(of query: SymbolQuery, maxDepth: Int? = nil) throws(SearchError) -> ImpactReport {
+        let targets = try find(query)
+        guard !targets.isEmpty else { return ImpactReport(targets: [], impacted: []) }
+        let graph = ImpactGraph(table: corpus.table)
+        return ImpactReport(targets: targets, impacted: graph.impacted(by: targets, maxDepth: maxDepth))
+    }
+
     /// The declarations `query` names and their usages, sorted by location.
     ///
     /// With an index store, a declaration that has a USR gets the uses the compiler resolved to it; files whose unit is

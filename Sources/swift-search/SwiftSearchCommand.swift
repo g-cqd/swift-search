@@ -4,6 +4,8 @@ internal import Foundation
 internal import ReportSupport
 public import SwiftSearch
 
+internal import enum SymbolFacts.AccessLevel
+
 @main
 struct SwiftSearchCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
@@ -18,7 +20,7 @@ struct SwiftSearchCommand: AsyncParsableCommand {
             written.
             """,
         version: ToolInfo.version,
-        subcommands: [Find.self, Usages.self, LSP.self, MCP.self],
+        subcommands: [Find.self, Usages.self, Impact.self, LSP.self, MCP.self],
         defaultSubcommand: Find.self)
 }
 
@@ -78,7 +80,7 @@ struct FormatOptions: ParsableArguments {
 }
 
 extension DeclarationKind: ExpressibleByArgument {}
-extension AccessLevel: ExpressibleByArgument {}
+extension AccessLevel: @retroactive ExpressibleByArgument {}
 
 extension SearchWorkspace.Options {
     /// The options the command line gives.

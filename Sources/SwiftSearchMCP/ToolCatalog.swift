@@ -2,10 +2,13 @@ internal import AemiJSON
 internal import AemiMCP
 internal import SwiftSearch
 
+internal import enum SymbolFacts.AccessLevel
+
 /// The tools the server lists, with their input schemas.
 enum ToolCatalog {
     static let search = "search_symbols"
     static let usages = "find_usages"
+    static let impact = "find_impact"
     static let workspaceSymbols = "lsp_workspace_symbols"
     static let definition = "lsp_definition"
     static let references = "lsp_references"
@@ -28,7 +31,12 @@ enum ToolCatalog {
                 declaration's symbol, kind, access, location (path:line:column, UTF-8 column, relative to the root \
                 when inside it), signature, and the context asked for.
                 """,
-                properties: queryProperties.merging(contextProperties) { first, _ in first }, required: ["query"]),
+                properties: queryProperties.merging(contextProperties) { first, _ in first }.merging(
+                    [
+                        "fuzzy": property(
+                            "boolean", "Use BM25 + trigram fuzzy matching (camelCase splits and typo tolerance).")
+                    ]
+                ) { first, _ in first }, required: ["query"]),
             tool(
                 usages,
                 """
@@ -37,6 +45,15 @@ enum ToolCatalog {
                 (resolved: false) except through a base that names another type.
                 """,
                 properties: queryProperties, required: ["query"]),
+            tool(
+                impact,
+                """
+                Find declarations directly or transitively referencing the declarations a query names, ordered by \
+                shortest call/reference hop distance (backed by SCC + GRAIL reachability).
+                """,
+                properties: queryProperties.merging(
+                    ["max_depth": property("integer", "Maximum hop distance from the target declarations.")]
+                ) { first, _ in first }, required: ["query"]),
             tool(
                 workspaceSymbols,
                 "Ask sourcekit-lsp for the symbols matching a query (its fuzzy match), across the workspace's index.",

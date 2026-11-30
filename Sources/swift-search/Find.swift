@@ -7,8 +7,11 @@ internal import SwiftSearch
 struct Find: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Find the declarations a query names.")
 
-    @Argument(help: "Name, Type.member, selector f(x:), /regex/ or USR.")
+    @Argument(help: "Name, Type.member, selector f(x:), /regex/, USR, or fuzzy text with --fuzzy.")
     var query: String
+
+    @Flag(help: "Rank declarations with BM25 + trigram fuzzy matching (camelCase splits & typo forgiveness).")
+    var fuzzy = false
 
     @OptionGroup(title: "Input") var input: SearchInputOptions
     @OptionGroup(title: "Filters") var filters: FilterOptions
@@ -24,10 +27,21 @@ struct Find: AsyncParsableCommand {
 
     func run() async throws {
         try await runReportingErrors {
-            let query = try filters.query(self.query)
             let workspace = try await SearchWorkspace.openEnforcingIdentity(input: input, cache: cache, index: index)
             Output.notes(workspace.notes, quiet: output.quiet)
-            let matches = try workspace.find(query)
+            let matches: [SymbolMatch]
+            if fuzzy {
+                matches = workspace.findFuzzy(
+                    self.query,
+                    kinds: filters.kind.isEmpty ? nil : Set(filters.kind),
+                    accessLevels: filters.access.isEmpty ? nil : Set(filters.access),
+                    containingType: filters.inType,
+                    limit: filters.limit
+                ).map(\.match)
+            } else {
+                let query = try filters.query(self.query)
+                matches = try workspace.find(query)
+            }
             let writer = Output(output)
             let options = context.options
             var records: [MatchRecord] = []

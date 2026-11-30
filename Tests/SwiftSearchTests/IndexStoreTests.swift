@@ -2,6 +2,8 @@ import Foundation
 import ReportSupport
 import Testing
 
+import enum SymbolFacts.AccessLevel
+
 @testable import SwiftSearch
 
 /// The compiler used to build real index stores: fixtures are stores `swiftc -index-store-path` wrote, never mocks.
