@@ -2,7 +2,7 @@
 
 All notable changes to `swift-search` are documented here.
 
-## Unreleased
+## [`v0.1.0`](release-notes/v0.1.0.md) (2026-12-01)
 
 - Add `swift-search find --fuzzy` (and MCP `search_symbols` `fuzzy: true`) backed by `AemiSearch` BM25 + trigram ranking (camelCase splits & typo tolerance).
 - Add `swift-search impact` (and MCP `find_impact`) for transitive caller/impact queries backed by `analyzerkit`'s `ControlFlow.ReachabilityIndex` (SCC + GRAIL).
