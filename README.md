@@ -30,7 +30,7 @@ cp .build/release/swift-search /usr/local/bin/
 
 [User guide](docs/README.md): queries, the command line, what each source can say, the MCP server, the library.
 
-swift-search shares its source discovery, cache and reports with the [analyzers](https://github.com/g-cqd/analyzerkit)
+swift-search shares its source discovery, cache and reports with the [analyzers](https://github.com/g-cqd/AnalyzerKit)
 ([arcleak](https://github.com/g-cqd/arcleak), [deadwood](https://github.com/g-cqd/deadwood), [dolly](https://github.com/g-cqd/dolly)),
 and began as the symbol search of [SwiftStaticAnalysis](https://github.com/g-cqd/SwiftStaticAnalysis).
 
