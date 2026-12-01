@@ -41,3 +41,8 @@ and began as the symbol search of [SwiftStaticAnalysis](https://github.com/g-cqd
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 - [License](LICENSE)
+
+### Fuzzy Search & Transitive Impact
+
+- `swift-search find --fuzzy <query>`: ranks declarations using `AemiSearch` BM25 + trigram matching (camelCase splits and typo tolerance); also available via MCP `search_symbols` (`"fuzzy": true`).
+- `swift-search impact <query> [--max-depth N]`: computes declarations directly or transitively referencing the matched symbols, accelerated by `AnalyzerKit`'s `ControlFlow.ReachabilityIndex` (Tarjan SCC + GRAIL); also available via MCP `find_impact`.
