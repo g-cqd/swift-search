@@ -2,6 +2,10 @@
 
 All notable changes to `swift-search` are documented here.
 
+## [`v0.1.1`](release-notes/v0.1.1.md) (2026-12-01)
+
+- Update Linux ASan leak suppression for split `AemiJSONEngine` module and mark Linux TSan advisory (Swift 6.4.1 Linux `Synchronization.Mutex` futex false positive).
+
 ## [`v0.1.0`](release-notes/v0.1.0.md) (2026-12-01)
 
 - Add `swift-search find --fuzzy` (and MCP `search_symbols` `fuzzy: true`) backed by `AemiSearch` BM25 + trigram ranking (camelCase splits & typo tolerance).

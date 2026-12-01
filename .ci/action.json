@@ -3,7 +3,11 @@
     "parallel": false,
     "linuxLeakSuppressions": [
       "s12AemiJSONCore9JSONValueO17dictionaryLiteral",
-      "25generator"
+      "25generator",
+      "s14AemiJSONEngine9JSONValueO17dictionaryLiteral"
+    ],
+    "advisory": [
+      "linux-thread"
     ]
   },
   "quality": {
@@ -29,13 +33,13 @@
   "commands": [
     {
       "id": "no-gcd",
-      "title": "Quality · GCD Ban",
+      "title": "Quality \u00b7 GCD Ban",
       "run": "Scripts/no-gcd.sh",
       "after": "quality"
     },
     {
       "id": "self-analysis",
-      "title": "Quality · Self Analysis",
+      "title": "Quality \u00b7 Self Analysis",
       "run": "swift run swift-search find SymbolExtractor Sources --no-cache",
       "after": "linux-debug"
     }
