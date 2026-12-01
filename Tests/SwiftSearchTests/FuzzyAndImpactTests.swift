@@ -53,4 +53,57 @@ struct FuzzyAndImpactTests {
         let directOnly = graph.impacted(by: [target], maxDepth: 1)
         #expect(directOnly.map(\.match.name) == ["refreshDashboard"])
     }
+
+    @Test func bm25fFieldBoostRanksPublicTypeAheadOfPrivateProperty() {
+        let code = """
+            public struct TokenCache {}
+            struct Wrapper {
+                private var tokenCache: Int = 0
+            }
+            """
+        let symbols = SymbolExtractor.extract(source: code, path: "/tmp/Boost.swift")
+        let table = SymbolTable([symbols])
+        let results = FuzzySymbolSearch.search("TokenCache", in: table)
+        #expect(results.count >= 2)
+        #expect(results[0].match.name == "TokenCache")
+        #expect(results[0].match.kind == .struct)
+        #expect(results[0].score > results[1].score)
+    }
+
+    @Test func impactGraphRespectsCompilerResolvedUSREdgesOverSyntacticOverloads() throws {
+        let code = """
+            struct WorkerA {
+                func execute() {}
+            }
+            struct WorkerB {
+                func execute() {}
+            }
+            func callOnlyA(_ a: WorkerA) {
+                a.execute()
+            }
+            """
+        let symbols = SymbolExtractor.extract(source: code, path: "/tmp/Overload.swift")
+        let table = SymbolTable([symbols])
+        let allExec = try SyntaxResolver.resolve(.name("execute"), in: table)
+        let execA = try #require(allExec.first { $0.containingType == "WorkerA" })
+        let execB = try #require(allExec.first { $0.containingType == "WorkerB" })
+        let callLine = 8  // `a.execute()` inside `callOnlyA`
+
+        // Supply compiler-resolved usages: ONLY WorkerA.execute is called at line 8; WorkerB.execute has 0 callers.
+        let graph = ImpactGraph(table: table) { match in
+            if match.location == execA.location {
+                return [
+                    Usage(
+                        file: "/tmp/Overload.swift", line: callLine, column: 7, role: .call,
+                        symbol: execA.qualifiedSelector, isResolved: true)
+                ]
+            }
+            if match.location == execB.location { return [] }
+            return nil
+        }
+
+        let impactedA = graph.impacted(by: [execA])
+        #expect(impactedA.map(\.match.name) == ["callOnlyA"])
+        #expect(graph.impacted(by: [execB]).isEmpty)
+    }
 }

@@ -180,9 +180,31 @@ public struct SearchWorkspace: Sendable {
     }
 
     /// Computes all declarations directly or transitively referencing the declarations `query` names.
+    ///
+    /// When an index store is available (including `--identity index`), resolves caller edges via compiler USR
+    /// cross-references and falls back to syntactic edges only for unindexed or modified files.
     public func impact(of query: SymbolQuery, maxDepth: Int? = nil) throws(SearchError) -> ImpactReport {
         let targets = try find(query)
         guard !targets.isEmpty else { return ImpactReport(targets: [], impacted: []) }
+        #if canImport(IndexStoreDB)
+            if let index {
+                let table = corpus.table
+                let enriched = index.enrich(
+                    table.entries.map { SymbolMatch($0.declaration, file: $0.file) }
+                )
+                let usrByLocation = Dictionary(
+                    uniqueKeysWithValues: enriched.compactMap { m in m.usr.map { (m.location, $0) } }
+                )
+                let graph = ImpactGraph(table: table) { match in
+                    guard let usr = usrByLocation[match.location] else { return nil }
+                    var uses = index.uses(ofUSR: usr, symbol: match.qualifiedSelector).occurrences
+                    let unindexed = SyntaxResolver.uses(of: match, in: table).filter { !index.isCurrent($0.file) }
+                    uses.append(contentsOf: unindexed)
+                    return uses
+                }
+                return ImpactReport(targets: targets, impacted: graph.impacted(by: targets, maxDepth: maxDepth))
+            }
+        #endif
         let graph = ImpactGraph(table: corpus.table)
         return ImpactReport(targets: targets, impacted: graph.impacted(by: targets, maxDepth: maxDepth))
     }

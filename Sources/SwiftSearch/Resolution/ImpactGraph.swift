@@ -31,11 +31,16 @@ public struct ImpactGraph: Sendable {
     private let reverseAdjacency: [[Int]]
     private let indexByLocation: [String: Int]
 
-    /// Builds a deterministic symbol reference graph from `table`.
+    /// Builds a deterministic symbol reference graph from `table`, optionally consulting `resolvedUses`
+    /// (for example, compiler-resolved USR cross-references from `IndexStoreResolver` under `--identity index`).
     ///
-    /// Maps every syntactic reference inside a declaration's `[line...endLine]` span to its enclosing declaration
-    /// (innermost span wins) and links `enclosing -> target` for every matching declaration of that name.
-    public init(table: SymbolTable) {
+    /// When `resolvedUses` returns a non-nil list of usages for a declaration, those exact compiler-resolved sites
+    /// supply its incoming caller edges instead of syntactic name matching. Otherwise falls back to syntactic
+    /// references inside enclosing declarations (innermost span wins).
+    public init(
+        table: SymbolTable,
+        resolvedUses: ((SymbolMatch) -> [Usage]?)? = nil
+    ) {
         let entries = table.entries
         let count = entries.count
         var matches: [SymbolMatch] = []
@@ -59,31 +64,50 @@ public struct ImpactGraph: Sendable {
             }
         }
 
+        func enclosingDeclaration(in file: String, line refLine: Int) -> Int? {
+            guard let spans = byFile[file] else { return nil }
+            var enclosing: Int?
+            var bestWidth = Int.max
+            for span in spans {
+                if span.start > refLine { break }
+                if refLine <= span.end {
+                    let width = span.end - span.start
+                    if width < bestWidth {
+                        bestWidth = width
+                        enclosing = span.index
+                    }
+                }
+            }
+            return enclosing
+        }
+
         var forwardSets = [Set<Int>](repeating: [], count: count)
         var reverseSets = [Set<Int>](repeating: [], count: count)
+        var resolvedByIndex = [Bool](repeating: false, count: count)
+
+        if let resolvedUses {
+            for (callee, match) in matches.enumerated() {
+                guard let usages = resolvedUses(match) else { continue }
+                resolvedByIndex[callee] = true
+                for usage in usages {
+                    guard let caller = enclosingDeclaration(in: usage.file, line: usage.line),
+                        caller != callee
+                    else { continue }
+                    forwardSets[caller].insert(callee)
+                    reverseSets[callee].insert(caller)
+                }
+            }
+        }
 
         for (targetName, targetIndices) in byName {
+            let unresolvedTargets = targetIndices.filter { !resolvedByIndex[$0] }
+            guard !unresolvedTargets.isEmpty else { continue }
             let uses = table.uses(of: targetName)
             guard !uses.isEmpty else { continue }
             for use in uses {
-                guard let spans = byFile[use.file] else { continue }
-                let refLine = use.reference.line
-                // Pick the innermost enclosing declaration containing `refLine`.
-                var enclosing: Int?
-                var bestWidth = Int.max
-                for span in spans {
-                    if span.start > refLine { break }
-                    if refLine <= span.end {
-                        let width = span.end - span.start
-                        if width < bestWidth {
-                            bestWidth = width
-                            enclosing = span.index
-                        }
-                    }
-                }
-                guard let caller = enclosing else { continue }
+                guard let caller = enclosingDeclaration(in: use.file, line: use.reference.line) else { continue }
                 let baseLast = use.reference.base?.split(separator: ".").last.map(String.init)
-                for callee in targetIndices where callee != caller {
+                for callee in unresolvedTargets where callee != caller {
                     // Skip references explicitly qualified with another known type.
                     if let baseLast, table.typeNames.contains(baseLast),
                         let calleeContainer = matches[callee].containingType,
