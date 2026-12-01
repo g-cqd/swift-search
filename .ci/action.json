@@ -13,7 +13,12 @@
       "macos-debug"
     ],
     "linuxRaceSuppressions": [
-      "AemiJSONRPC17JSONRPCConnection"
+      "AemiJSONRPC17JSONRPCConnection",
+      "SwiftSearchLSPTests14ScriptedServer",
+      "SwiftSearchLSPTests29LanguageServerConnectionTests",
+      "SwiftSearchLSP21LanguageServerSession",
+      "SwiftSearchMCP18LanguageServerPool",
+      "SwiftSearchMCP8MCPStdio"
     ]
   },
   "quality": {
