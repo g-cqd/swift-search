@@ -24,4 +24,5 @@ All notable changes to `swift-search` are documented here.
 - Repin `analyzerkit` (`72ed6f1`), `aemi` (`b5d3d8a` — SIMD `LineIndex` via `AemiKernels`), `AemiJSON`, `AemiRegex`, and `AemiMCP`.
 - Delegate MCP protocol handling to `AemiMCP` while keeping `SwiftSearchMCP` tools and API.
 
+- [`v0.1.5`](release-notes/v0.1.5.md) (2026-12-01) — Refreshes `THIRD_PARTY_LICENSES.md` and pins `AnalyzerKit` `v0.8.3`.
 - [`v0.1.4`](release-notes/v0.1.4.md) (2026-12-01) — BM25F field boosting in `FuzzySymbolSearch`, IndexStore USR-backed `ImpactGraph`; `AnalyzerKit` `v0.8.2` (`87ebb49`) & `AemiSearch` (`fe4aea7`).
