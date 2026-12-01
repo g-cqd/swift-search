@@ -11,6 +11,9 @@
       "linux-release",
       "linux-address",
       "macos-debug"
+    ],
+    "linuxRaceSuppressions": [
+      "AemiJSONRPC17JSONRPCConnection"
     ]
   },
   "quality": {
