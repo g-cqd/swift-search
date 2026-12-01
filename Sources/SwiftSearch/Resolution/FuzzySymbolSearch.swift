@@ -21,21 +21,12 @@ public enum FuzzySymbolSearch {
     /// Default BM25F field multipliers prioritizing top-level types, protocols, functions, and public API surfaces.
     public static let defaultFieldBoosts: [String: [String: Double]] = [
         "kind": [
-            DeclarationKind.struct.rawValue: 1.35,
-            DeclarationKind.class.rawValue: 1.35,
-            DeclarationKind.protocol.rawValue: 1.35,
-            DeclarationKind.actor.rawValue: 1.35,
-            DeclarationKind.enum.rawValue: 1.3,
-            DeclarationKind.function.rawValue: 1.2,
-            DeclarationKind.typealias.rawValue: 1.15,
+            "struct": 1.35, "class": 1.35, "protocol": 1.35, "actor": 1.35,
+            "enum": 1.3, "function": 1.2, "typealias": 1.15,
         ],
         "access": [
-            AccessLevel.open.rawValue: 1.25,
-            AccessLevel.public.rawValue: 1.25,
-            AccessLevel.package.rawValue: 1.1,
-            AccessLevel.internal.rawValue: 1.0,
-            AccessLevel.fileprivate.rawValue: 0.9,
-            AccessLevel.private.rawValue: 0.85,
+            "open": 1.25, "public": 1.25, "package": 1.1,
+            "internal": 1.0, "fileprivate": 0.9, "private": 0.85,
         ],
     ]
 
