@@ -2,6 +2,10 @@
 
 All notable changes to `swift-search` are documented here.
 
+## [`v0.1.2`](release-notes/v0.1.2.md) (2026-12-01)
+
+- Restore `ToolInfo.swift` and finalize Linux sanitizer CI configuration for release.
+
 ## [`v0.1.1`](release-notes/v0.1.1.md) (2026-12-01)
 
 - Update Linux ASan leak suppression for split `AemiJSONEngine` module and mark Linux TSan advisory (Swift 6.4.1 Linux `Synchronization.Mutex` futex false positive).

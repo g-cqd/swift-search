@@ -6,8 +6,11 @@
       "25generator",
       "s14AemiJSONEngine9JSONValueO17dictionaryLiteral"
     ],
-    "advisory": [
-      "linux-thread"
+    "matrix": [
+      "linux-debug",
+      "linux-release",
+      "linux-address",
+      "macos-debug"
     ]
   },
   "quality": {
