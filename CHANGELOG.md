@@ -23,3 +23,5 @@ All notable changes to `swift-search` are documented here.
 - Enforce `--identity index` on `find` and `usages` (exit code 78 when no index store is available) and add `Scripts/determinism.sh`.
 - Repin `analyzerkit` (`72ed6f1`), `aemi` (`b5d3d8a` — SIMD `LineIndex` via `AemiKernels`), `AemiJSON`, `AemiRegex`, and `AemiMCP`.
 - Delegate MCP protocol handling to `AemiMCP` while keeping `SwiftSearchMCP` tools and API.
+
+- [`v0.1.4`](release-notes/v0.1.4.md) (2026-12-01) — BM25F field boosting in `FuzzySymbolSearch`, IndexStore USR-backed `ImpactGraph`; `AnalyzerKit` `v0.8.2` (`87ebb49`) & `AemiSearch` (`fe4aea7`).
