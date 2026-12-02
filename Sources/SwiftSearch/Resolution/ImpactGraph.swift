@@ -1,7 +1,8 @@
 internal import ControlFlow
 
-/// Transitive caller / impact graph over a ``SymbolTable``, accelerated by `analyzerkit`'s
-/// `ControlFlow.ReachabilityIndex` (Tarjan SCC condensation + GRAIL interval pruning).
+/// Transitive caller / impact graph over a ``SymbolTable``, accelerated by `AnalyzerKit`'s
+/// `ControlFlow.ReachabilityIndex` (Tarjan SCC condensation + O'Reach 64-hub positive cut +
+/// 128-bit bidirectional BFL + GRAIL interval pruning).
 ///
 /// Builds a directed reference graph (`caller -> callee`) across the corpus declarations and answers both
 /// direct/transitive impact queries (`impacted(by:)`) and pairwise reachability (`dependsOn(_:target:)`).
