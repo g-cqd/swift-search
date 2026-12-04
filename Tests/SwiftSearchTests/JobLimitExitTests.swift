@@ -16,7 +16,12 @@ import Testing
         let process = Process()
         process.executableURL = binary
         process.arguments = arguments
-        let base = ProcessInfo.processInfo.environment.filter { ["PATH", "HOME", "TMPDIR"].contains($0.key) }
+        // The sanitizers' options too: under TSan the child is instrumented, and without its suppressions it reports
+        // swift-subprocess's lock and exits nonzero.
+        let base = ProcessInfo.processInfo.environment.filter { key, _ in
+            ["PATH", "HOME", "TMPDIR"].contains(key)
+                || ["TSAN_", "ASAN_", "LSAN_", "UBSAN_"].contains { key.hasPrefix($0) }
+        }
         process.environment = base.merging(environment) { $1 }
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice

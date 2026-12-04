@@ -2,9 +2,9 @@
 
 All notable changes to `swift-search` are documented here.
 
-## [`v0.1.9`](release-notes/v0.1.9.md) (2026-12-04)
+## [`v0.1.10`](release-notes/v0.1.10.md) (2026-12-04)
 
-- MCP tool paths stay inside the server's root; the Linux archive ships no ICU; whole-job limits exit 75.
+- v0.1.9 was tagged but not published. MCP tool paths stay inside the server's root; the Linux archive ships no ICU; whole-job limits exit 75.
 
 ## [`v0.1.3`](release-notes/v0.1.3.md) (2026-12-01)
 
