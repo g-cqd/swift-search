@@ -118,6 +118,31 @@ private struct UnusedProvider: LanguageServerProvider {
         #expect(answer["result"]["content"][index: 0]["text"].string?.isEmpty == false)
     }
 
+    @Test func `refuses a path outside the root, spelled absolute, with dot-dot, or through a link`() async throws {
+        let project = try Project()
+        defer { project.remove() }
+        let outside = FileManager.default.temporaryDirectory.appending(
+            path: "swift-search-outside-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: outside) }
+        try Data("struct Secret {}\n".utf8).write(to: outside.appending(path: "Secret.swift"))
+        try FileManager.default.createSymbolicLink(atPath: project.root + "/Out", withDestinationPath: outside.path)
+        let server = server(project)
+        for path in [outside.path, "../" + outside.lastPathComponent, "Out", "Sources/../../"] {
+            let answer = try await call(
+                server,
+                #"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"search_symbols","arguments":{"query":"Secret","paths":["\#(path)"]}}}"#
+            )
+            #expect(answer["result"]["isError"].bool == true, "\(path)")
+            #expect(answer["result"]["content"][index: 0]["text"].string?.contains("outside the project root") == true)
+        }
+        let inside = try await call(
+            server,
+            #"{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"search_symbols","arguments":{"query":"Client","paths":["Sources"]}}}"#
+        )
+        #expect(inside["result"]["isError"].bool == false)
+    }
+
     @Test func `answers protocol errors with their JSON-RPC codes`() async throws {
         let project = try Project()
         defer { project.remove() }

@@ -3,6 +3,7 @@ internal import AemiJSONRPC
 internal import AemiMCP
 internal import ProjectModel
 internal import ReportSupport
+internal import SourceCorpus
 internal import SwiftSearch
 internal import SwiftSearchLSP
 
@@ -49,9 +50,17 @@ struct SearchTools: Sendable {
         presenter.path(path)
     }
 
-    /// A tool's path argument, absolute.
-    func resolve(_ path: String) -> String {
-        path.hasPrefix("/") ? path : root + "/" + path
+    /// A tool's path argument, absolute; refused unless it stays inside the root once `..` and links are resolved. The
+    /// arguments come from an agent, whose input a document or a prompt can steer: the server reads the project it was
+    /// started on, never another file on the machine.
+    func resolve(_ path: String) throws -> String {
+        // `canonical` removes `.` and `..` and follows links, so the comparison sees where the path really leads.
+        let resolved = SourcePath.absolute(path, in: root)
+        let base = SourcePath.canonical(root)
+        guard resolved == base || resolved.hasPrefix(base.hasSuffix("/") ? base : base + "/") else {
+            throw MCPToolArguments.ValidationError("'\(path)' is outside the project root \(root)")
+        }
+        return resolved
     }
 
     /// What a search tool returns.
@@ -184,8 +193,8 @@ struct SearchTools: Sendable {
         let kinds = try arguments.values("kind", of: DeclarationKind.self)
         let accessLevels = try arguments.values("access", of: AccessLevel.self)
         let containingType = try arguments.string("in_type")
-        let paths = try arguments.strings("paths").map(resolve)
-        let indexPath = try arguments.string("index_store_path").map(resolve)
+        let paths = try arguments.strings("paths").map { try resolve($0) }
+        let indexPath = try arguments.string("index_store_path").map { try resolve($0) }
         let wantsIndex = try arguments.bool("index_store") ?? false
         let index: SearchWorkspace.IndexStoreRequest = indexPath.map { .path($0) } ?? (wantsIndex ? .discover : .none)
         let workspace = try await SearchWorkspace.open(
@@ -294,7 +303,7 @@ struct SearchTools: Sendable {
             }
             return (SourcePosition(file: match.file, line: match.line, column: match.column), match.qualifiedSelector)
         }
-        let file = resolve(try arguments.requiredString("file"))
+        let file = try resolve(try arguments.requiredString("file"))
         guard let line = try arguments.integer("line", in: 1...10_000_000),
             let column = try arguments.integer("column", in: 1...1_000_000)
         else { throw MCPToolArguments.ValidationError("give 'file', 'line' and 'column', or 'symbol'") }
