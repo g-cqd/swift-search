@@ -24,14 +24,14 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
         .package(
-            url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "af9d691eee68054ca4cde8b0e9da99a9e8ca3606"),
-        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "c9d567f6784b644631f69ca8625b137dadc64e9d"),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "9eb6718cca61363d93ecbaf577b1b349dfd68c59"),
+            url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "02b3c279bc55368dd0b39f9ed637f8ef0334dff5"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "4cf18708475282dedb4cb8e14edae864b4212e2e"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "cc1de6001ed9c00862aa12c2078272afa80789cf"),
         .package(
-            url: "https://github.com/g-cqd/AemiMCP.git", revision: "37a23205a5b5c6f0c4a65e8fe8fb4a27130d9781",
+            url: "https://github.com/g-cqd/AemiMCP.git", revision: "ff4559ede9299673b3230031d12a14680c89c58b",
             traits: []),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "9d5a37c68e4e4baa113018945407d23397b4c67c"),
-        .package(url: "https://github.com/g-cqd/AemiSearch.git", revision: "7b8a6ecbb3b33ac003be20226179e342f4eec8cb"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "fa3c66932eedf99dfb3ee423fc03f0f2924e5176"),
+        .package(url: "https://github.com/g-cqd/AemiSearch.git", revision: "6f3d4ebee99e3cff524a19f9b0560a6a7d66a1e4"),
         .package(url: "https://github.com/swiftlang/swift-subprocess.git", from: "1.0.2", traits: []),
         .package(url: "https://github.com/apple/swift-system.git", from: "1.5.0"),
         .package(
