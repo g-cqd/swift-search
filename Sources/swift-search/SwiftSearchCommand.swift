@@ -1,5 +1,6 @@
 internal import AnalyzerCLI
 public import ArgumentParser
+internal import CorpusScan
 internal import ReportSupport
 public import SwiftSearch
 
@@ -107,7 +108,8 @@ extension SearchWorkspace.Options {
 }
 
 /// Runs `body`, mapping the status it returns and the search's errors to exit statuses: 0 found, 1 nothing found, 70
-/// nothing readable (analyzerkit `SearchOutcome`, ADR-0026), and the family's 64, 70 and 74 (ADR-0018).
+/// nothing readable (analyzerkit `SearchOutcome`, ADR-0026), the family's 64, 70 and 74 (ADR-0018), and 75 when a
+/// whole-job limit (analyzerkit `JobLimits`) stopped the scan.
 func runReportingErrors(_ body: () async throws -> ExitStatus) async throws {
     let status: Int32
     do {
@@ -121,6 +123,9 @@ func runReportingErrors(_ body: () async throws -> ExitStatus) async throws {
     } catch let error as OutputError {
         Diagnostics.error(error.description)
         status = ExitStatus.outputFailure.rawValue
+    } catch let limit as JobLimits.Exceeded {
+        Diagnostics.error(limit.description)
+        status = ExitStatus.limitReached.rawValue
     } catch is CancellationError {
         status = ExitStatus.internalFailure.rawValue
     }

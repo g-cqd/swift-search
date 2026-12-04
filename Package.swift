@@ -88,6 +88,7 @@ let package = Package(
             dependencies: [
                 "SwiftSearch", "SwiftSearchLSP", "SwiftSearchMCP",
                 .product(name: "AnalyzerCLI", package: "AnalyzerKit"),
+                .product(name: "CorpusScan", package: "AnalyzerKit"),
                 .product(name: "ProjectModel", package: "AnalyzerKit"),
                 .product(name: "ReportSupport", package: "AnalyzerKit"),
                 .product(name: "SourceCorpus", package: "AnalyzerKit"),
