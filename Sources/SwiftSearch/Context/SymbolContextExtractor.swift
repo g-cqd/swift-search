@@ -1,3 +1,4 @@
+internal import AemiText
 internal import ProjectModel
 internal import SourceCorpus
 internal import SwiftParser
@@ -109,7 +110,7 @@ public enum SymbolContextExtractor {
             case .docBlockComment(let text):
                 let inner = text.dropFirst(3).dropLast(2)
                 for line in inner.split(separator: "\n", omittingEmptySubsequences: false) {
-                    var trimmed = String(line).trimmingWhitespace()
+                    var trimmed = String(line).trimmedWhitespaceAndNewlines
                     if trimmed.hasPrefix("*") { trimmed = String(trimmed.dropFirst()) }
                     lines.append(trimmed)
                 }
@@ -154,7 +155,7 @@ public enum SymbolContextExtractor {
         guard start.utf8Offset <= end.utf8Offset, end.utf8Offset <= utf8.count else { return nil }
         let lower = utf8.index(utf8.startIndex, offsetBy: start.utf8Offset)
         let upper = utf8.index(utf8.startIndex, offsetBy: end.utf8Offset)
-        let text = String(decoding: utf8[lower..<upper], as: UTF8.self).trimmingWhitespace()
+        let text = String(decoding: utf8[lower..<upper], as: UTF8.self).trimmedWhitespaceAndNewlines
         return text.isEmpty ? nil : text
     }
 }

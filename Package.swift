@@ -24,7 +24,7 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
         .package(
-            url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "0b0371553b39ee38468ef56236e847f35b31faee"),
+            url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "53c15b68a2dcffe26a52d4d1081a6e047a6f156f"),
         .package(url: "https://github.com/g-cqd/Aemi.git", revision: "6fedd6afa051a1f3fc4d0f1a5ec95e7ea543fd14"),
         .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "c8d5988a5964b046c94bb13260d3bfd5402ba334"),
         .package(
@@ -52,6 +52,7 @@ let package = Package(
                 .product(name: "ReportSupport", package: "AnalyzerKit"),
                 .product(name: "AemiRegex", package: "AemiRegex"),
                 .product(name: "AemiSearch", package: "AemiSearch"),
+                .product(name: "AemiText", package: "Aemi"),
                 .product(name: "IndexStoreDB", package: "indexstore-db", condition: .when(platforms: [.macOS])),
             ],
             swiftSettings: strictSwiftSettings
@@ -77,6 +78,7 @@ let package = Package(
                 .product(name: "AemiMCP", package: "AemiMCP"),
                 .product(name: "ProjectModel", package: "AnalyzerKit"),
                 .product(name: "ReportSupport", package: "AnalyzerKit"),
+                .product(name: "AemiIO", package: "Aemi"),
                 .product(name: "AemiRuntime", package: "Aemi"),
                 .product(name: "SymbolFacts", package: "AnalyzerKit"),
                 .product(name: "SystemPackage", package: "swift-system", condition: .when(platforms: [.linux])),

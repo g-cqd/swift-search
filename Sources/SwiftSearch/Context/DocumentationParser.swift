@@ -1,10 +1,12 @@
+internal import AemiText
+
 /// Reads a Swift documentation comment's summary and its `- Parameter`, `- Parameters:`, `- Returns:` and `- Throws:`
 /// fields.
 enum DocumentationParser {
     /// `lines` are the comment's lines without `///`, `/**` or `*/`.
     /// - Complexity: O(*n*) in the comment's length.
     static func parse(_ lines: [String]) -> SymbolContext.Documentation? {
-        let text = lines.joined(separator: "\n").trimmingWhitespace()
+        let text = lines.joined(separator: "\n").trimmedWhitespaceAndNewlines
         guard !text.isEmpty else { return nil }
         var summary: [String] = []
         var summaryDone = false
@@ -13,7 +15,7 @@ enum DocumentationParser {
         var throwsText: String?
         var inParameterList = false
         for raw in lines {
-            let line = raw.trimmingWhitespace()
+            let line = raw.trimmedWhitespaceAndNewlines
             if line.isEmpty {
                 if !summary.isEmpty { summaryDone = true }
                 continue
@@ -48,15 +50,15 @@ enum DocumentationParser {
     /// `name: description`.
     private static func split(_ text: String) -> (String, String)? {
         guard let colon = text.firstIndex(of: ":") else { return nil }
-        let name = String(text[..<colon]).trimmingWhitespace()
+        let name = String(text[..<colon]).trimmedWhitespaceAndNewlines
         guard !name.isEmpty, !name.contains(" ") else { return nil }
-        return (name, String(text[text.index(after: colon)...]).trimmingWhitespace())
+        return (name, String(text[text.index(after: colon)...]).trimmedWhitespaceAndNewlines)
     }
 }
 
 extension String {
     /// The rest of the string after `prefix`, trimmed; nil when it does not start with it.
     fileprivate func dropPrefix(_ prefix: String) -> String? {
-        hasPrefix(prefix) ? String(dropFirst(prefix.count)).trimmingWhitespace() : nil
+        hasPrefix(prefix) ? String(dropFirst(prefix.count)).trimmedWhitespaceAndNewlines : nil
     }
 }

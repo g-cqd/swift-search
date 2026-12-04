@@ -1,3 +1,5 @@
+internal import AemiText
+
 /// Reads the query language of the command line and of the MCP tools.
 ///
 /// | Input | Pattern |
@@ -15,7 +17,7 @@ public enum QueryParser {
     /// - Throws: ``QueryParseError`` for an empty, overlong or malformed query.
     /// - Complexity: O(*n*) in the length of `input`, plus compiling a regex.
     public static func parse(_ input: String) throws(QueryParseError) -> SymbolQuery.Pattern {
-        let text = input.trimmingWhitespace()
+        let text = input.trimmedWhitespaceAndNewlines
         guard !text.isEmpty else { throw .empty }
         guard text.utf8.count <= maximumLength else { throw .tooLong(maximumLength) }
         if isUSR(text) { return .usr(text) }
@@ -71,12 +73,12 @@ public enum QueryParser {
 
     /// `id:_:name:` as `["id", nil, "name"]`; empty for `()`.
     private static func selectorLabels(_ text: String) throws(QueryParseError) -> [String?] {
-        let content = text.trimmingWhitespace()
+        let content = text.trimmedWhitespaceAndNewlines
         guard !content.isEmpty else { return [] }
         guard content.hasSuffix(":") else { throw .invalidSelector(text) }
         var labels: [String?] = []
         for part in content.dropLast().split(separator: ":", omittingEmptySubsequences: false) {
-            let label = String(part).trimmingWhitespace()
+            let label = String(part).trimmedWhitespaceAndNewlines
             guard !label.isEmpty, !label.contains(" ") else { throw .invalidSelector(text) }
             labels.append(label == "_" ? nil : label)
         }
@@ -100,13 +102,5 @@ public enum QueryParseError: Error, Sendable, Equatable, CustomStringConvertible
         case .invalidSelector(let text): "'(\(text))' is not a selector's labels: write (label:_:) or ()"
         case .invalidRegex(let expression, let reason): "/\(expression)/ is not a regular expression: \(reason)"
         }
-    }
-}
-
-extension String {
-    /// The string without leading and trailing spaces, tabs and line breaks.
-    func trimmingWhitespace() -> String {
-        let blank: (Character) -> Bool = { $0 == " " || $0 == "\t" || $0 == "\n" || $0 == "\r" }
-        return String(drop(while: blank).reversed().drop(while: blank).reversed())
     }
 }

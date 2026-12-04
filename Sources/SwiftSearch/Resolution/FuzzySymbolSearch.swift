@@ -1,4 +1,5 @@
 internal import AemiSearch
+internal import AemiText
 public import SymbolFacts
 
 /// Ranked fuzzy / BM25F + trigram search over a ``SymbolTable``'s declarations, powered by `AemiSearch`.
@@ -44,7 +45,7 @@ public enum FuzzySymbolSearch {
         expands: Bool = true,
         fieldBoosts: [String: [String: Double]] = defaultFieldBoosts
     ) -> [RankedMatch] {
-        let trimmed = text.trimmingWhitespace()
+        let trimmed = text.trimmedWhitespaceAndNewlines
         guard !trimmed.isEmpty, !table.entries.isEmpty else { return [] }
         let index = SearchIndex()
         var candidates: [SymbolMatch] = []

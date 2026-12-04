@@ -1,3 +1,4 @@
+internal import AemiIO
 internal import AemiJSON
 public import AemiJSONRPC
 internal import AemiMCP
@@ -52,14 +53,10 @@ public enum MCPStdio {
 }
 
 /// The process's standard output, one whole write at a time.
+/// Standard output as a sink, through AemiIO's `DescriptorWriter`: whole messages, serialized, a client that has gone
+/// as an error.
 public final class StandardOutput: MessageSink {
-    private let lock = Mutex(())
-
     public init() {}
 
-    public func write(_ bytes: [UInt8]) async throws {
-        try lock.withLock { _ in
-            _ = try FileDescriptor.standardOutput.writeAll(bytes)
-        }
-    }
+    public func write(_ bytes: [UInt8]) async throws { try DescriptorWriter.standardOutput.write(bytes) }
 }

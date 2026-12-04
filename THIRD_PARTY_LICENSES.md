@@ -9,13 +9,13 @@ carry the same list as a CycloneDX SBOM (`*.sbom.cdx.json`).
 
 | Package | Version | Revision | Direct | License | Source |
 | --- | --- | --- | --- | --- | --- |
-| `aemi` | — | `4cf187084752` | yes | MIT | <https://github.com/g-cqd/Aemi.git> |
-| `aemijson` | — | `cc1de6001ed9` | yes | MIT | <https://github.com/g-cqd/AemiJSON.git> |
-| `aemimcp` | — | `41f92b08e94c` | yes | MIT | <https://github.com/g-cqd/AemiMCP.git> |
-| `aemiprotobuf` | — | `af0e010c28f7` | no | MIT | <https://github.com/g-cqd/AemiProtobuf.git> |
-| `aemiregex` | — | `fa3c66932eed` | yes | MIT | <https://github.com/g-cqd/AemiRegex.git> |
-| `aemisearch` | — | `6f3d4ebee99e` | yes | MIT | <https://github.com/g-cqd/AemiSearch.git> |
-| `analyzerkit` | — | `02b3c279bc55` | yes | MIT | <https://github.com/g-cqd/AnalyzerKit.git> |
+| `aemi` | — | `6fedd6afa051` | yes | MIT | <https://github.com/g-cqd/Aemi.git> |
+| `aemijson` | — | `c8d5988a5964` | yes | MIT | <https://github.com/g-cqd/AemiJSON.git> |
+| `aemimcp` | — | `56674793e4bd` | yes | MIT | <https://github.com/g-cqd/AemiMCP.git> |
+| `aemiprotobuf` | — | `5939965138e8` | no | MIT | <https://github.com/g-cqd/AemiProtobuf.git> |
+| `aemiregex` | — | `bfe329aea0d7` | yes | MIT | <https://github.com/g-cqd/AemiRegex.git> |
+| `aemisearch` | — | `71f27577144f` | yes | MIT | <https://github.com/g-cqd/AemiSearch.git> |
+| `analyzerkit` | — | `53c15b68a2dc` | yes | MIT | <https://github.com/g-cqd/AnalyzerKit.git> |
 | `indexstore-db` | — | `0390867818c2` | yes | Apache-2.0 WITH Swift-exception | <https://github.com/swiftlang/indexstore-db.git> |
 | `swift-argument-parser` | 1.8.2 | `6a52f3251125` | yes | Apache-2.0 WITH Swift-exception | <https://github.com/apple/swift-argument-parser.git> |
 | `swift-asn1` | 1.7.6 | `811e7af3a182` | no | Apache-2.0 | <https://github.com/apple/swift-asn1.git> |
