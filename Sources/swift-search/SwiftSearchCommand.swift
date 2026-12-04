@@ -1,10 +1,20 @@
 internal import AnalyzerCLI
 public import ArgumentParser
-internal import Foundation
 internal import ReportSupport
 public import SwiftSearch
 
 internal import enum SymbolFacts.AccessLevel
+
+#if canImport(FoundationEssentials)
+    internal import FoundationEssentials
+#else
+    internal import Foundation
+#endif
+#if canImport(SystemPackage)
+    import SystemPackage
+#else
+    import System
+#endif
 
 @main
 struct SwiftSearchCommand: AsyncParsableCommand {
@@ -120,11 +130,11 @@ func runReportingErrors(_ body: () async throws -> ExitStatus) async throws {
 /// Lines on standard error.
 enum Diagnostics {
     static func error(_ message: String) {
-        FileHandle.standardError.write(Data("swift-search: error: \(message)\n".utf8))
+        _ = try? FileDescriptor.standardError.writeAll("swift-search: error: \(message)\n".utf8)
     }
 
     static func note(_ message: String) {
-        FileHandle.standardError.write(Data("swift-search: note: \(message)\n".utf8))
+        _ = try? FileDescriptor.standardError.writeAll("swift-search: note: \(message)\n".utf8)
     }
 }
 

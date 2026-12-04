@@ -28,7 +28,7 @@ let package = Package(
         .package(url: "https://github.com/g-cqd/Aemi.git", revision: "4cf18708475282dedb4cb8e14edae864b4212e2e"),
         .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "cc1de6001ed9c00862aa12c2078272afa80789cf"),
         .package(
-            url: "https://github.com/g-cqd/AemiMCP.git", revision: "ff4559ede9299673b3230031d12a14680c89c58b",
+            url: "https://github.com/g-cqd/AemiMCP.git", revision: "41f92b08e94c5478551534ef76e91f9b224cbc9a",
             traits: []),
         .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "fa3c66932eedf99dfb3ee423fc03f0f2924e5176"),
         .package(url: "https://github.com/g-cqd/AemiSearch.git", revision: "6f3d4ebee99e3cff524a19f9b0560a6a7d66a1e4"),
@@ -94,6 +94,7 @@ let package = Package(
                 .product(name: "SymbolFacts", package: "AnalyzerKit"),
                 .product(name: "AemiJSON", package: "AemiJSON"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "SystemPackage", package: "swift-system", condition: .when(platforms: [.linux])),
             ],
             swiftSettings: strictSwiftSettings
         ),

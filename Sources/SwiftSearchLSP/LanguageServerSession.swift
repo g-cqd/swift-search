@@ -1,7 +1,12 @@
 internal import AemiJSON
-internal import Foundation
 internal import SourceCorpus
 internal import Synchronization
+
+#if canImport(FoundationEssentials)
+    internal import FoundationEssentials
+#else
+    internal import Foundation
+#endif
 
 /// The questions swift-search asks sourcekit-lsp, in swift-search's positions: 1-based lines, 1-based UTF-8 columns.
 ///

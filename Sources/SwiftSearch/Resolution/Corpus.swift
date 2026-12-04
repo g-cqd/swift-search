@@ -1,9 +1,13 @@
 internal import CorpusScan
-// ObjCBool, which `fileExists(atPath:isDirectory:)` takes, is not in FoundationEssentials on Linux.
-internal import Foundation
 internal import ProjectModel
 public import ReportSupport
 internal import SourceCorpus
+
+#if canImport(FoundationEssentials)
+    internal import FoundationEssentials
+#else
+    internal import Foundation
+#endif
 
 /// The Swift files under a set of paths, with their symbols.
 public struct Corpus: Sendable {
@@ -33,11 +37,11 @@ public struct Corpus: Sendable {
         var files: [String] = []
         var unreadable: [String] = []
         for (path, spelled) in zip(absolute, given) {
-            var isDirectory: ObjCBool = false
-            guard unsafe FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) else {
+            // The type attribute rather than fileExists(atPath:isDirectory:), whose ObjCBool FoundationEssentials lacks.
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: path) else {
                 throw .pathNotFound(spelled)
             }
-            if isDirectory.boolValue {
+            if attributes[.type] as? FileAttributeType == .typeDirectory {
                 let found = SourceDiscovery.discover(under: path) { filter.excludes($0) }
                 files += found.files
                 unreadable += found.unreadableDirectories

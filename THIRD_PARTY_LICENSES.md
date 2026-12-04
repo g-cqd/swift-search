@@ -9,16 +9,16 @@ carry the same list as a CycloneDX SBOM (`*.sbom.cdx.json`).
 
 | Package | Version | Revision | Direct | License | Source |
 | --- | --- | --- | --- | --- | --- |
-| `aemi` | — | `1bd9267f1c39` | yes | MIT | <https://github.com/g-cqd/Aemi.git> |
-| `aemijson` | — | `187719d39037` | yes | MIT | <https://github.com/g-cqd/AemiJSON.git> |
-| `aemimcp` | — | `3b62cf2d52b9` | yes | MIT | <https://github.com/g-cqd/AemiMCP.git> |
-| `aemiprotobuf` | — | `05d5ec231ced` | no | MIT | <https://github.com/g-cqd/AemiProtobuf.git> |
-| `aemiregex` | — | `04f1a2c2bbf7` | yes | MIT | <https://github.com/g-cqd/AemiRegex.git> |
-| `aemisearch` | — | `fe4aea7bd5e4` | yes | MIT | <https://github.com/g-cqd/AemiSearch.git> |
-| `analyzerkit` | — | `c442c0fa31e1` | yes | MIT | <https://github.com/g-cqd/AnalyzerKit.git> |
+| `aemi` | — | `4cf187084752` | yes | MIT | <https://github.com/g-cqd/Aemi.git> |
+| `aemijson` | — | `cc1de6001ed9` | yes | MIT | <https://github.com/g-cqd/AemiJSON.git> |
+| `aemimcp` | — | `41f92b08e94c` | yes | MIT | <https://github.com/g-cqd/AemiMCP.git> |
+| `aemiprotobuf` | — | `af0e010c28f7` | no | MIT | <https://github.com/g-cqd/AemiProtobuf.git> |
+| `aemiregex` | — | `fa3c66932eed` | yes | MIT | <https://github.com/g-cqd/AemiRegex.git> |
+| `aemisearch` | — | `6f3d4ebee99e` | yes | MIT | <https://github.com/g-cqd/AemiSearch.git> |
+| `analyzerkit` | — | `02b3c279bc55` | yes | MIT | <https://github.com/g-cqd/AnalyzerKit.git> |
 | `indexstore-db` | — | `0390867818c2` | yes | Apache-2.0 WITH Swift-exception | <https://github.com/swiftlang/indexstore-db.git> |
 | `swift-argument-parser` | 1.8.2 | `6a52f3251125` | yes | Apache-2.0 WITH Swift-exception | <https://github.com/apple/swift-argument-parser.git> |
-| `swift-asn1` | 1.7.4 | `917b472dbe53` | no | Apache-2.0 | <https://github.com/apple/swift-asn1.git> |
+| `swift-asn1` | 1.7.6 | `811e7af3a182` | no | Apache-2.0 | <https://github.com/apple/swift-asn1.git> |
 | `swift-collections` | 1.7.6 | `88754449ab76` | no | Apache-2.0 WITH Swift-exception | <https://github.com/apple/swift-collections.git> |
 | `swift-crypto` | 5.2.0 | `b0b1963823fe` | no | Apache-2.0 | <https://github.com/apple/swift-crypto.git> |
 | `swift-lmdb` | — | `7f4ee9451099` | no | NOASSERTION | <https://github.com/swiftlang/swift-lmdb.git> |

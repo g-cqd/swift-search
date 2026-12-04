@@ -1,9 +1,19 @@
 internal import AemiJSON
-internal import Foundation
 internal import ReportSupport
 internal import SwiftSearch
 
 internal import enum SymbolFacts.AccessLevel
+
+#if canImport(FoundationEssentials)
+    internal import FoundationEssentials
+#else
+    internal import Foundation
+#endif
+#if canImport(SystemPackage)
+    import SystemPackage
+#else
+    import System
+#endif
 
 /// The standard output could not be written.
 struct OutputError: Error, CustomStringConvertible {
@@ -24,7 +34,7 @@ struct Output {
 
     func write(_ text: String) throws(OutputError) {
         do {
-            try FileHandle.standardOutput.write(contentsOf: Data(text.utf8))
+            try FileDescriptor.standardOutput.writeAll(text.utf8)
         } catch {
             throw OutputError(description: "the output could not be written: \(error)")
         }

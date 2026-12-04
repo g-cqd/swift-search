@@ -1,7 +1,11 @@
-// ObjCBool, which `fileExists(atPath:isDirectory:)` takes, is not in FoundationEssentials on Linux.
-internal import Foundation
 internal import IndexStoreSupport
 internal import Subprocess
+
+#if canImport(FoundationEssentials)
+    internal import FoundationEssentials
+#else
+    internal import Foundation
+#endif
 
 #if canImport(System)
     internal import System
@@ -52,9 +56,10 @@ public enum SourceKitLSP {
         workspace: String, executable: String? = nil,
         _ body: (LanguageServerSession) async throws -> Result
     ) async throws -> Result {
-        var isDirectory: ObjCBool = false
-        guard unsafe FileManager.default.fileExists(atPath: workspace, isDirectory: &isDirectory),
-            isDirectory.boolValue
+        // The type attribute rather than fileExists(atPath:isDirectory:), whose ObjCBool FoundationEssentials lacks.
+        guard
+            (try? FileManager.default.attributesOfItem(atPath: workspace))?[.type] as? FileAttributeType
+                == .typeDirectory
         else { throw LanguageServerError.invalidWorkspace(workspace) }
         let server = try await locate(explicit: executable)
         var options = PlatformOptions()
