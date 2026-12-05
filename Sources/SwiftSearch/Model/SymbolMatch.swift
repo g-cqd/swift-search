@@ -1,4 +1,4 @@
-internal import SymbolFacts
+public import SymbolFacts
 /// A declaration that answers a query.
 public struct SymbolMatch: Sendable, Hashable, Codable {
     /// Where the match came from.
