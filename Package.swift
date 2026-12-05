@@ -24,14 +24,15 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
         .package(
-            url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "41227dd7142c1f05993f4173dd7b07ff89337a88"),
-        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "b86504c0479f3e566490e447febc8d70a621822b"),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "c8279962315caa365e273f85da512b64ac046e6b"),
+            url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "908dcb049474226d25043a7d935ea33e0b59d37e"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "3f1a8630486aded74a342b16cd6110d159ea6531"),
+        .package(url: "https://github.com/g-cqd/AemiLSP.git", revision: "c1720643756061fc9088d0bf08af6bac8aac9b67"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "90e30b91b77934231a1ae14ffe7d379f533a913e"),
         .package(
-            url: "https://github.com/g-cqd/AemiMCP.git", revision: "ea5198c9320790f463e4b3da18440584c1ce9c9f",
+            url: "https://github.com/g-cqd/AemiMCP.git", revision: "20c0878f02757fd36ec64e3fc46e25d7de02794c",
             traits: []),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "0afa4b8ec39dee2b75002e69fe95dea2ae7ecf12"),
-        .package(url: "https://github.com/g-cqd/AemiSearch.git", revision: "88cbbd76d7b8a6c9eeaa182d49bc66b9f44fd549"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "128b00754b637a43be030d93ccc3960884208425"),
+        .package(url: "https://github.com/g-cqd/AemiSearch.git", revision: "7040270074dba29977d922dad93e23bb581f30f0"),
         .package(url: "https://github.com/swiftlang/swift-subprocess.git", from: "1.0.2", traits: []),
         .package(url: "https://github.com/apple/swift-system.git", from: "1.5.0"),
         .package(
@@ -60,6 +61,7 @@ let package = Package(
         .target(
             name: "SwiftSearchLSP",
             dependencies: [
+                .product(name: "AemiLSP", package: "AemiLSP"),
                 "SwiftSearch",
                 .product(name: "AemiJSON", package: "AemiJSON"),
                 .product(name: "AemiJSONRPC", package: "AemiJSON"),

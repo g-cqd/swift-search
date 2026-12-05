@@ -1,3 +1,5 @@
+internal import AemiLSP
+
 /// A place in a file: 1-based line, 1-based UTF-8 column, as every match and usage of swift-search reports it.
 public struct SourcePosition: Sendable, Hashable, Codable {
     public let file: String
@@ -36,15 +38,9 @@ public struct LanguageServerCall: Sendable, Hashable, Codable {
     public let callSites: [SourcePosition]
 }
 
-/// The LSP `SymbolKind` names, by number (LSP 3.17).
+/// The LSP `SymbolKind` names, by number (LSP 3.17), backed by `AemiLSP.SymbolKind`.
 enum SymbolKindName {
-    private static let names = [
-        "file", "module", "namespace", "package", "class", "method", "property", "field", "constructor", "enum",
-        "interface", "function", "variable", "constant", "string", "number", "boolean", "array", "object", "key",
-        "null", "enumMember", "struct", "event", "operator", "typeParameter",
-    ]
-
     static func name(_ number: Int) -> String {
-        (1...names.count).contains(number) ? names[number - 1] : "unknown"
+        SymbolKind(rawValue: number)?.name ?? "unknown"
     }
 }
