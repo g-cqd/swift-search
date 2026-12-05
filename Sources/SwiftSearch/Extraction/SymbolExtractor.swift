@@ -1,3 +1,4 @@
+internal import SymbolFacts
 internal import ProjectModel
 internal import SwiftParser
 internal import SwiftSyntax

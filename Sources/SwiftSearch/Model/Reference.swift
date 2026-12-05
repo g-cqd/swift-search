@@ -1,3 +1,5 @@
+public import SymbolFacts
+
 /// One use of a name in a source file, as the syntax gives it: not resolved to a declaration.
 public struct Reference: Sendable, Hashable, Codable {
     /// How the name is used.

@@ -1,3 +1,4 @@
+internal import SymbolFacts
 /// A match as the JSON reports and the MCP tools write it: compact, with its path as presented.
 public struct MatchRecord: Sendable, Codable, Equatable {
     /// `Outer.Inner.fetch(id:)`.

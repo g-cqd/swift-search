@@ -1,3 +1,4 @@
+internal import SymbolFacts
 /// Answers queries from the syntax of the corpus: no build, no index, current to the bytes on disk.
 public enum SyntaxResolver {
     /// The declarations of `table` that `pattern` names. A USR names nothing here: only the index store knows USRs.
