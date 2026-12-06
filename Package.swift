@@ -24,15 +24,15 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
         .package(
-            url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "6125563e1a2556bfcc5123434190910a64c9530f"),
-        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "c78245d7034063405df05b510c055435d3349bca"),
-        .package(url: "https://github.com/g-cqd/AemiLSP.git", revision: "6672b91ec8ccd12c42b43d9ecca227c6eb46b1f8"),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "b84651921105bd24c3e9b820f7641c8bc351706b"),
+            url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "0c8bcb5666757d01efc3d2a08139443dfbe8f4a5"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "716ab57e9e4693ff009487351f737a7d422c6660"),
+        .package(url: "https://github.com/g-cqd/AemiLSP.git", revision: "9449180709e7d6028773053d16e04ce8ab208be1"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "cb67fc89c93e2897f8939c5c59a53aa07025f497"),
         .package(
-            url: "https://github.com/g-cqd/AemiMCP.git", revision: "32bd1099a6a3cb8d0cd2bd1b7bea936d614e597c",
+            url: "https://github.com/g-cqd/AemiMCP.git", revision: "c3b2e0a0fa31f16ca3395ab27f71be1e0499dc15",
             traits: []),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "29c4ab374f5639a6f47c29c144e071bf37f4bbd7"),
-        .package(url: "https://github.com/g-cqd/AemiSearch.git", revision: "0ef473d1721b9a5e97d4a5709b2e088cf2ff183c"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "ae87104c775b6c468e8f283bd5e699aff7090c53"),
+        .package(url: "https://github.com/g-cqd/AemiSearch.git", revision: "23a03090f1b9ecbe1969411f949a9f69c492a95b"),
         .package(url: "https://github.com/swiftlang/swift-subprocess.git", from: "1.0.2", traits: []),
         .package(url: "https://github.com/apple/swift-system.git", from: "1.5.0"),
         .package(
