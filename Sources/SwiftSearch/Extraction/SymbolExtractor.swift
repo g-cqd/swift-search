@@ -1,7 +1,7 @@
-internal import SymbolFacts
 internal import ProjectModel
 internal import SwiftParser
 internal import SwiftSyntax
+internal import SymbolFacts
 
 internal import enum SymbolFacts.AccessLevel
 
