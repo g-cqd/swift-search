@@ -45,7 +45,11 @@
             } else {
                 guard let layout = ProjectLayout.discover(paths: corpus.files),
                     let discovered = IndexStoreLocation.discover(
-                        layout: layout, derivedDataRoots: [NSHomeDirectory() + "/Library/Developer/Xcode/DerivedData"])
+                        layout: layout,
+                        derivedDataRoots: [
+                            FileManager.default.homeDirectoryForCurrentUser.path
+                                + "/Library/Developer/Xcode/DerivedData"
+                        ])
                 else {
                     return Opening(
                         resolver: nil,
