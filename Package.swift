@@ -24,7 +24,7 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
         .package(
-            url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "14ff3a75570f8ad35e3182e719d62412b5a20a6f"),
+            url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "6fd951592fc43f5b5400d386f0926d9aae3cf1f6"),
         .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.0"),
         .package(url: "https://github.com/g-cqd/AemiLSP.git", from: "0.1.0"),
         .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.1.4"),
