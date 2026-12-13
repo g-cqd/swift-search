@@ -29,7 +29,12 @@
       "/Package.swift",
       "Sources/**",
       "Tests/**"
-    ]
+    ],
+    "rules": {
+      "presets": [
+        "no-gcd"
+      ]
+    }
   },
   "release": {
     "executables": [
@@ -43,16 +48,30 @@
   ],
   "commands": [
     {
-      "id": "no-gcd",
-      "title": "Quality \u00b7 GCD Ban",
-      "run": "Scripts/no-gcd.sh",
-      "after": "quality"
-    },
-    {
       "id": "self-analysis",
-      "title": "Quality \u00b7 Self Analysis",
+      "title": "Quality · Self Analysis",
       "run": "\"$(swift build --show-bin-path)/swift-search\" find SymbolExtractor Sources --no-cache",
       "after": "linux-debug"
+    },
+    {
+      "id": "determinism",
+      "title": "Quality · Determinism",
+      "after": "linux-debug",
+      "determinism": {
+        "executable": "swift-search",
+        "arguments": [
+          "find",
+          "/.*/",
+          "--no-cache",
+          "--relative-to",
+          ".",
+          "--format",
+          "json"
+        ],
+        "paths": [
+          "Sources"
+        ]
+      }
     }
   ]
 }
