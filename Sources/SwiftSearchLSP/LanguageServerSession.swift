@@ -217,6 +217,18 @@ public final class LanguageServerSession: Sendable {
         ]
     }
 
+    /// Atomically returns the cached positions for `file` or inserts `candidate` on first open.
+    private func insertIfAbsent(_ candidate: TextPositions, for file: String) -> (positions: TextPositions, first: Bool)
+    {
+        documents.withLock { documents in
+            if let existing = documents.positions[file] {
+                return (existing, false)
+            }
+            documents.positions[file] = candidate
+            return (candidate, documents.opened.insert(file).inserted)
+        }
+    }
+
     /// Reads `file` and sends `textDocument/didOpen` the first time.
     private func open(_ file: String) async throws -> TextPositions {
         if let known = documents.withLock({ $0.positions[file] }) { return known }
@@ -224,11 +236,7 @@ public final class LanguageServerSession: Sendable {
             throw LanguageServerError.unreadableFile(file)
         }
         let text = String(decoding: bytes, as: UTF8.self)
-        let positions = TextPositions(bytes: bytes)
-        let first = documents.withLock { documents in
-            documents.positions[file] = positions
-            return documents.opened.insert(file).inserted
-        }
+        let (positions, first) = insertIfAbsent(TextPositions(bytes: bytes), for: file)
         if first {
             try await connection.notify(
                 "textDocument/didOpen",
