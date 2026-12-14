@@ -9,16 +9,18 @@ carry the same list as a CycloneDX SBOM (`*.sbom.cdx.json`).
 
 | Package | Version | Revision | Direct | License | Source |
 | --- | --- | --- | --- | --- | --- |
-| `aemi` | 0.1.5 | `426f69033f6c` | yes | MIT | <https://github.com/g-cqd/Aemi.git> |
-| `aemihttp` | 0.1.5 | `4eecffe706fd` | no | MIT | <https://github.com/g-cqd/AemiHTTP.git> |
-| `aemijson` | 0.2.5 | `00ee8a5cb333` | yes | MIT | <https://github.com/g-cqd/AemiJSON.git> |
-| `aemilsp` | 0.1.1 | `139a00220551` | yes | MIT | <https://github.com/g-cqd/AemiLSP.git> |
-| `aemimcp` | 0.1.1 | `6d920ece0fe4` | yes | MIT | <https://github.com/g-cqd/AemiMCP.git> |
-| `aemiprotobuf` | 0.1.2 | `0babea58d134` | no | MIT | <https://github.com/g-cqd/AemiProtobuf.git> |
-| `aemiregex` | 0.1.1 | `37632748ffa8` | yes | MIT | <https://github.com/g-cqd/AemiRegex.git> |
-| `aemisearch` | 0.2.1 | `8f5eab8df8ae` | yes | MIT | <https://github.com/g-cqd/AemiSearch.git> |
-| `analyzerkit` | — | `bdcea02f1e33` | yes | MIT | <https://github.com/g-cqd/AnalyzerKit.git> |
+| `aemi` | 0.1.8 | `e9da48d3d816` | yes | MIT | <https://github.com/g-cqd/Aemi.git> |
+| `aemihttp` | 0.1.10 | `79e9dd73182b` | no | MIT | <https://github.com/g-cqd/AemiHTTP.git> |
+| `aemijson` | 0.2.9 | `eaa5f84bbc61` | yes | MIT | <https://github.com/g-cqd/AemiJSON.git> |
+| `aemilsp` | 0.1.2 | `9f1d2a017d77` | yes | MIT | <https://github.com/g-cqd/AemiLSP.git> |
+| `aemimcp` | 0.1.2 | `cd7d7e9e2ed8` | yes | MIT | <https://github.com/g-cqd/AemiMCP.git> |
+| `aemiprotobuf` | 0.1.3 | `0429f5147888` | no | MIT | <https://github.com/g-cqd/AemiProtobuf.git> |
+| `aemiregex` | 0.1.2 | `9fd96954b941` | yes | MIT | <https://github.com/g-cqd/AemiRegex.git> |
+| `aemisearch` | 0.2.4 | `773938c17a63` | yes | MIT | <https://github.com/g-cqd/AemiSearch.git> |
+| `analyzerkit` | — | `8e316a4e9bd2` | yes | MIT | <https://github.com/g-cqd/AnalyzerKit.git> |
+| `contracts` | 0.1.1 | `57d69b55ef2a` | no | MIT | <https://github.com/g-cqd/Contracts.git> |
 | `indexstore-db` | — | `0390867818c2` | yes | Apache-2.0 WITH Swift-exception | <https://github.com/swiftlang/indexstore-db.git> |
+| `projectkit` | 0.1.0 | `684036a8413e` | no | MIT | <https://github.com/g-cqd/ProjectKit.git> |
 | `swift-argument-parser` | 1.8.2 | `6a52f3251125` | yes | Apache-2.0 WITH Swift-exception | <https://github.com/apple/swift-argument-parser.git> |
 | `swift-asn1` | 1.7.6 | `811e7af3a182` | no | Apache-2.0 | <https://github.com/apple/swift-asn1.git> |
 | `swift-certificates` | 1.22.0 | `64101f485948` | no | Apache-2.0 | <https://github.com/apple/swift-certificates.git> |
