@@ -13,7 +13,7 @@ let strictSwiftSettings: [SwiftSetting] = [
 
 let package = Package(
     name: "swift-search",
-    platforms: [.macOS("15.6")],
+    platforms: [.macOS(.v15)],
     products: [
         .library(name: "SwiftSearch", targets: ["SwiftSearch"]),
         .library(name: "SwiftSearchLSP", targets: ["SwiftSearchLSP"]),
@@ -29,7 +29,7 @@ let package = Package(
         .package(url: "https://github.com/g-cqd/AemiLSP.git", from: "0.1.2"),
         .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.2.9"),
         .package(
-            url: "https://github.com/g-cqd/AemiMCP.git", from: "0.1.3",
+            url: "https://github.com/g-cqd/AemiMCP.git", from: "0.1.4",
             traits: []),
         .package(url: "https://github.com/g-cqd/AemiRegex.git", from: "0.1.2"),
         .package(url: "https://github.com/g-cqd/AemiSearch.git", from: "0.2.4"),
