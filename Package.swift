@@ -29,7 +29,7 @@ let package = Package(
         .package(url: "https://github.com/g-cqd/AemiLSP.git", from: "0.1.2"),
         .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.2.9"),
         .package(
-            url: "https://github.com/g-cqd/AemiMCP.git", from: "0.1.2",
+            url: "https://github.com/g-cqd/AemiMCP.git", from: "0.1.3",
             traits: []),
         .package(url: "https://github.com/g-cqd/AemiRegex.git", from: "0.1.2"),
         .package(url: "https://github.com/g-cqd/AemiSearch.git", from: "0.2.4"),
