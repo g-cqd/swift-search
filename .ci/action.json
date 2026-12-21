@@ -11,14 +11,6 @@
       "linux-release",
       "linux-address",
       "macos-debug"
-    ],
-    "linuxRaceSuppressions": [
-      "AemiJSONRPC17JSONRPCConnection",
-      "SwiftSearchLSPTests14ScriptedServer",
-      "SwiftSearchLSPTests29LanguageServerConnectionTests",
-      "SwiftSearchLSP21LanguageServerSession",
-      "SwiftSearchMCP18LanguageServerPool",
-      "SwiftSearchMCP8MCPStdio"
     ]
   },
   "quality": {
@@ -49,13 +41,13 @@
   "commands": [
     {
       "id": "self-analysis",
-      "title": "Quality · Self Analysis",
+      "title": "Quality \u00b7 Self Analysis",
       "run": "\"$(swift build --show-bin-path)/swift-search\" find SymbolExtractor Sources --no-cache",
       "after": "linux-debug"
     },
     {
       "id": "determinism",
-      "title": "Quality · Determinism",
+      "title": "Quality \u00b7 Determinism",
       "after": "linux-debug",
       "determinism": {
         "executable": "swift-search",

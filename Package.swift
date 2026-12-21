@@ -25,11 +25,11 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
         .package(
             url: "https://github.com/g-cqd/AnalyzerKit.git", revision: "114dee7636bc44b45cecabaf2dd0b7f8a6c074ac"),
-        .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.13"),
-        .package(url: "https://github.com/g-cqd/AemiLSP.git", from: "0.1.4"),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.2.9"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.14"),
+        .package(url: "https://github.com/g-cqd/AemiLSP.git", from: "0.1.5"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.2.12"),
         .package(
-            url: "https://github.com/g-cqd/AemiMCP.git", from: "0.1.5",
+            url: "https://github.com/g-cqd/AemiMCP.git", from: "0.1.7",
             traits: []),
         .package(url: "https://github.com/g-cqd/AemiRegex.git", from: "0.1.2"),
         .package(url: "https://github.com/g-cqd/AemiSearch.git", from: "0.2.6"),
@@ -130,3 +130,15 @@ let package = Package(
     ],
     swiftLanguageModes: [.v6]
 )
+
+let aemiLockTargets: Set<String> = ["SwiftSearchLSP", "SwiftSearchLSPTests", "SwiftSearchMCP"]
+for target in package.targets where aemiLockTargets.contains(target.name) {
+    let hasKernel = target.dependencies.contains {
+        if case .productItem(name: "AemiKernel", _, _, _) = $0 { return true }
+        if case .productItem(name: "Aemi", _, _, _) = $0 { return true }
+        return false
+    }
+    if !hasKernel {
+        target.dependencies.append(.product(name: "AemiKernel", package: "Aemi"))
+    }
+}

@@ -1,6 +1,6 @@
 import AemiJSON
 import AemiJSONRPC
-import Synchronization
+import AemiKernel
 import Testing
 
 @testable import SwiftSearchLSP
@@ -14,7 +14,7 @@ private final class ScriptedServer: MessageSink {
     let output: AsyncThrowingStream<[UInt8], any Error>
     private let continuation: AsyncThrowingStream<[UInt8], any Error>.Continuation
     private let script: Script
-    let written = Mutex<[[UInt8]]>([])
+    let written = Lock<[[UInt8]]>([])
 
     init(_ script: @escaping Script) {
         (output, continuation) = AsyncThrowingStream.makeStream()
@@ -39,7 +39,7 @@ private func response(id: Int, result: String) -> [UInt8] {
 
 @Suite struct LanguageServerConnectionTests {
     @Test func `matches responses to requests by id, in any order`() async throws {
-        let held = Mutex<[Int]>([])
+        let held = Lock<[Int]>([])
         let server = ScriptedServer { message, reply, _ in
             // Answer the second request first, then the first.
             let id = message["id"].intValue

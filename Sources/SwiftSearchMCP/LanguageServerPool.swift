@@ -1,5 +1,5 @@
+internal import AemiKernel
 public import SwiftSearchLSP
-internal import Synchronization
 
 /// The sourcekit-lsp sessions of a long-running server, one per workspace, started on first use and kept until
 /// ``shutdown()``.
@@ -20,7 +20,7 @@ public final class LanguageServerPool: LanguageServerProvider {
         var isShutDown = false
     }
 
-    private let state = Mutex(State())
+    private let state = Lock(State())
     private let starts: AsyncStream<String>
     private let startContinuation: AsyncStream<String>.Continuation
     private let executable: String?

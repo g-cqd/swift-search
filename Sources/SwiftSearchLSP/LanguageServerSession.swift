@@ -1,4 +1,5 @@
 internal import AemiJSON
+internal import AemiKernel
 internal import SourceCorpus
 internal import Synchronization
 
@@ -19,7 +20,7 @@ public final class LanguageServerSession: Sendable {
         var positions: [String: TextPositions] = [:]
         var opened: Set<String> = []
     }
-    private let documents = Mutex(Documents())
+    private let documents = Lock(Documents())
     /// Whether the server agreed to UTF-8 positions; UTF-16 otherwise (the protocol's default).
     private let utf8Positions = Atomic(false)
 
