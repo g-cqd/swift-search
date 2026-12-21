@@ -41,13 +41,21 @@
   "commands": [
     {
       "id": "self-analysis",
-      "title": "Quality \u00b7 Self Analysis",
-      "run": "\"$(swift build --show-bin-path)/swift-search\" find SymbolExtractor Sources --no-cache",
-      "after": "linux-debug"
+      "title": "Quality · Self Analysis",
+      "after": "linux-debug",
+      "selfAnalysis": {
+        "product": "swift-search",
+        "arguments": [
+          "find",
+          "SymbolExtractor",
+          "Sources",
+          "--no-cache"
+        ]
+      }
     },
     {
       "id": "determinism",
-      "title": "Quality \u00b7 Determinism",
+      "title": "Quality · Determinism",
       "after": "linux-debug",
       "determinism": {
         "executable": "swift-search",
